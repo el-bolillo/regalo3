@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Para ti, mi amor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Partículas de fondo (corazones, pétalos y destellos) -->
+  <canvas id="particles-canvas" class="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- Pantalla de inicio (requerida para desbloquear audio en navegadores) -->
+  <section id="start-screen" class="start-screen" aria-label="Pantalla de bienvenida">
+    <button id="start-btn" class="start-button" type="button" aria-label="Toca aquí, mi amor, para iniciar la sorpresa">
+      <span class="start-heart-wrap" aria-hidden="true">
+        <svg class="start-heart" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="startHeartGrad" cx="38%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffd6e7"/>
+              <stop offset="45%" stop-color="#ff7aa8"/>
+              <stop offset="100%" stop-color="#c92a63"/>
+            </radialGradient>
+            <linearGradient id="startHeartShine" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7"/>
+              <stop offset="60%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 100 C60 100 10 68 10 34 C10 17 24 6 39 6 C49 6 56 12 60 19 C64 12 71 6 81 6 C96 6 110 17 110 34 C110 68 60 100 60 100 Z" fill="url(#startHeartGrad)"/>
+          <path d="M38 14 C25 14 18 23 18 33 C18 42 25 50 32 56 C27 45 26 32 34 23 C38 18 43 16 48 16 C45 14 41 14 38 14 Z" fill="url(#startHeartShine)"/>
+        </svg>
+      </span>
+      <span class="start-text">Toca aquí, cozaron</span>
+      <span class="start-hint">Toca para abrir tu sorpresa</span>
+    </button>
+  </section>
+
+  <!-- Escena principal -->
+  <main id="main-scene" class="main-scene" aria-hidden="true">
+    <!-- Botón pequeño para silenciar o activar la música -->
+    <button id="mute-btn" class="mute-btn" type="button" aria-label="Silenciar música" aria-pressed="false" hidden>
+      <svg class="icon-sound-on" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M4 9.5V14.5H7.8L13 18.8V5.2L7.8 9.5H4Z" fill="currentColor"/>
+        <path d="M16.2 8.2C17.3 9.3 17.9 10.6 17.9 12C17.9 13.4 17.3 14.7 16.2 15.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M18.7 5.7C20.5 7.4 21.5 9.6 21.5 12C21.5 14.4 20.5 16.6 18.7 18.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M4 9.5V14.5H7.8L13 18.8V5.2L7.8 9.5H4Z" fill="currentColor"/>
+        <path d="M16.5 9.2L21 14.8M21 9.2L16.5 14.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <!-- Avisos si falta la foto o la canción -->
+    <div id="media-alert" class="media-alert" role="status" aria-live="polite" hidden></div>
+
+    <!-- Marco con la foto protagonista -->
+    <section class="scene-stage" aria-label="Retrato romántico">
+      <div id="photo-frame" class="photo-frame">
+        <!-- Adorno superior central: moño de satín rosa con corazón -->
+        <svg class="ornament ornament-bow" viewBox="0 0 180 86" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="bowWingL" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffd9e8"/>
+              <stop offset="48%" stop-color="#ff8fb8"/>
+              <stop offset="100%" stop-color="#d43f76"/>
+            </linearGradient>
+            <linearGradient id="bowWingR" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffd9e8"/>
+              <stop offset="48%" stop-color="#ff8fb8"/>
+              <stop offset="100%" stop-color="#d43f76"/>
+            </linearGradient>
+            <linearGradient id="bowTail" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e85b8f"/>
+              <stop offset="100%" stop-color="#b5265b"/>
+            </linearGradient>
+          </defs>
+          <!-- Cintas colgantes -->
+          <path d="M84 36 C72 52 54 64 38 78 L55 77 L62 84 C73 68 83 52 88 38 Z" fill="url(#bowTail)"/>
+          <path d="M96 36 C108 52 126 64 142 78 L125 77 L118 84 C107 68 97 52 92 38 Z" fill="url(#bowTail)"/>
+          <!-- Lazos principales -->
+          <path d="M85 32 C68 10 26 4 16 25 C9 40 34 52 84 36 Z" fill="url(#bowWingL)"/>
+          <path d="M95 32 C112 10 154 4 164 25 C171 40 146 52 96 36 Z" fill="url(#bowWingR)"/>
+          <!-- Pliegues interiores -->
+          <path d="M80 32 C62 20 38 20 30 28 C39 36 62 38 80 34 Z" fill="#b82b60" opacity="0.38"/>
+          <path d="M100 32 C118 20 142 20 150 28 C141 36 118 38 100 34 Z" fill="#b82b60" opacity="0.38"/>
+          <!-- Nudo central y mini corazón -->
+          <rect x="79" y="22" width="22" height="20" rx="8" fill="#ff9ec2"/>
+          <path d="M90 39 C90 39 81 33 81 27.5 C81 24.5 83.4 22.5 86 22.5 C87.8 22.5 89.2 23.5 90 25 C90.8 23.5 92.2 22.5 94 22.5 C96.6 22.5 99 24.5 99 27.5 C99 33 90 39 90 39 Z" fill="#fff0f6"/>
+          <!-- Destellos junto al moño -->
+          <path d="M12 14 L14 19 L19 21 L14 23 L12 28 L10 23 L5 21 L10 19 Z" fill="#ffe3ef"/>
+          <path d="M167 12 L168.5 16 L172.5 17.5 L168.5 19 L167 23 L165.5 19 L161.5 17.5 L165.5 16 Z" fill="#ffe3ef"/>
+        </svg>
+
+        <!-- Esquina superior izquierda: ramo de flores rosas, corazón, pétalos y destellos -->
+        <svg class="ornament ornament-corner-tl" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="roseOuterTL" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffdce9"/>
+              <stop offset="60%" stop-color="#ff85b2"/>
+              <stop offset="100%" stop-color="#d1366e"/>
+            </radialGradient>
+            <radialGradient id="roseInnerTL" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fff0f6"/>
+              <stop offset="65%" stop-color="#ff5e97"/>
+              <stop offset="100%" stop-color="#b52258"/>
+            </radialGradient>
+          </defs>
+          <!-- Pétalos sueltos -->
+          <path d="M94 26 C106 16 122 22 114 35 C106 42 92 36 94 26 Z" fill="#ffb8d2"/>
+          <path d="M22 95 C14 108 24 122 36 112 C42 104 32 90 22 95 Z" fill="#ff9cc0"/>
+          <!-- Corazón rosa lateral -->
+          <path d="M74 42 C74 42 60 32 60 23 C60 18 64 14 68.5 14 C71.4 14 73.1 15.6 74 17.5 C74.9 15.6 76.6 14 79.5 14 C84 14 88 18 88 23 C88 32 74 42 74 42 Z" fill="#ff669c"/>
+          <!-- Flor secundaria -->
+          <g transform="translate(30 78)">
+            <circle cx="0" cy="-12" r="9" fill="#ffc4d9"/>
+            <circle cx="11" cy="-4" r="9" fill="#ffb0cd"/>
+            <circle cx="7" cy="9" r="9" fill="#ff9cc0"/>
+            <circle cx="-7" cy="9" r="9" fill="#ff9cc0"/>
+            <circle cx="-11" cy="-4" r="9" fill="#ffb0cd"/>
+            <circle cx="0" cy="0" r="7" fill="#ffe6f0"/>
+            <circle cx="0" cy="0" r="3.5" fill="#e64980"/>
+          </g>
+          <!-- Rosa principal -->
+          <g transform="translate(46 42)">
+            <circle cx="0" cy="-17" r="14" fill="url(#roseOuterTL)"/>
+            <circle cx="16" cy="-5" r="14" fill="url(#roseOuterTL)"/>
+            <circle cx="10" cy="14" r="14" fill="url(#roseOuterTL)"/>
+            <circle cx="-10" cy="14" r="14" fill="url(#roseOuterTL)"/>
+            <circle cx="-16" cy="-5" r="14" fill="url(#roseOuterTL)"/>
+            <circle cx="0" cy="-8" r="10" fill="url(#roseInnerTL)"/>
+            <circle cx="8" cy="2" r="10" fill="url(#roseInnerTL)"/>
+            <circle cx="-8" cy="2" r="10" fill="url(#roseInnerTL)"/>
+            <circle cx="0" cy="1" r="7" fill="#ffd9e8"/>
+            <path d="M-4 1 C-4 -3 4 -3 4 1 C4 4 -1 5 -2 2" fill="none" stroke="#c92a63" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          <!-- Destellos -->
+          <path d="M18 22 L20 28 L26 30 L20 32 L18 38 L16 32 L10 30 L16 28 Z" fill="#fff0f6"/>
+          <path d="M108 14 L109.5 18 L113.5 19.5 L109.5 21 L108 25 L106.5 21 L102.5 19.5 L106.5 18 Z" fill="#ffd1e2"/>
+          <circle cx="84" cy="16" r="2.2" fill="#fff0f6"/>
+        </svg>
+
+        <!-- Esquina superior derecha: flor, corazón, moñito sutil y destellos -->
+        <svg class="ornament ornament-corner-tr" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M36 22 C24 14 14 25 22 35 C30 40 40 32 36 22 Z" fill="#ffc4d9"/>
+          <path d="M98 86 C110 86 116 98 104 106 C95 108 90 96 98 86 Z" fill="#ff9cc0"/>
+          <!-- Corazón delicado -->
+          <path d="M62 34 C62 34 50 25 50 17 C50 12.5 53.5 9 57.5 9 C60 9 61.3 10.4 62 12 C62.7 10.4 64 9 66.5 9 C70.5 9 74 12.5 74 17 C74 25 62 34 62 34 Z" fill="#ff85b2"/>
+          <!-- Flor principal TR -->
+          <g transform="translate(88 46)">
+            <circle cx="0" cy="-14" r="12" fill="#ffc2d8"/>
+            <circle cx="13" cy="-4" r="12" fill="#ffa3c4"/>
+            <circle cx="8" cy="11" r="12" fill="#ff87b2"/>
+            <circle cx="-8" cy="11" r="12" fill="#ff87b2"/>
+            <circle cx="-13" cy="-4" r="12" fill="#ffa3c4"/>
+            <circle cx="0" cy="0" r="9.5" fill="#ffe6f0"/>
+            <circle cx="0" cy="0" r="4.5" fill="#d93870"/>
+          </g>
+          <!-- Destellos -->
+          <path d="M108 20 L110 26 L116 28 L110 30 L108 36 L106 30 L100 28 L106 26 Z" fill="#fff0f6"/>
+          <path d="M46 18 L47.5 22 L51.5 23.5 L47.5 25 L46 29 L44.5 25 L40.5 23.5 L44.5 22 Z" fill="#ffe0ec"/>
+          <circle cx="106" cy="72" r="2.3" fill="#ffe6f0"/>
+        </svg>
+
+        <!-- Esquina inferior izquierda: flor, pétalos, corazón y destellos -->
+        <svg class="ornament ornament-corner-bl" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M26 42 C14 38 14 24 26 24 C34 26 36 38 26 42 Z" fill="#ffb3ce"/>
+          <path d="M90 104 C96 116 110 112 106 98 C102 90 88 94 90 104 Z" fill="#ff8fb8"/>
+          <!-- Corazón -->
+          <path d="M70 112 C70 112 58 103 58 95 C58 90.5 61.5 87 65.5 87 C68 87 69.3 88.4 70 90 C70.7 88.4 72 87 74.5 87 C78.5 87 82 90.5 82 95 C82 103 70 112 70 112 Z" fill="#e84a7f"/>
+          <!-- Flor BL -->
+          <g transform="translate(42 84)">
+            <circle cx="0" cy="-14" r="12" fill="#ffc4d9"/>
+            <circle cx="13" cy="-4" r="12" fill="#ffa3c4"/>
+            <circle cx="8" cy="11" r="12" fill="#ff85b2"/>
+            <circle cx="-8" cy="11" r="12" fill="#ff85b2"/>
+            <circle cx="-13" cy="-4" r="12" fill="#ffa3c4"/>
+            <circle cx="0" cy="0" r="9.5" fill="#fff0f6"/>
+            <circle cx="0" cy="0" r="4.5" fill="#d93870"/>
+          </g>
+          <!-- Destellos -->
+          <path d="M22 102 L24 108 L30 110 L24 112 L22 118 L20 112 L14 110 L20 108 Z" fill="#fff0f6"/>
+          <circle cx="54" cy="112" r="2.2" fill="#ffd9e8"/>
+        </svg>
+
+        <!-- Esquina inferior derecha: ramo complementario de rosa, flor, corazón y destellos -->
+        <svg class="ornament ornament-corner-br" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="roseOuterBR" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffdce9"/>
+              <stop offset="60%" stop-color="#ff85b2"/>
+              <stop offset="100%" stop-color="#d1366e"/>
+            </radialGradient>
+            <radialGradient id="roseInnerBR" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fff0f6"/>
+              <stop offset="65%" stop-color="#ff5e97"/>
+              <stop offset="100%" stop-color="#b52258"/>
+            </radialGradient>
+          </defs>
+          <!-- Pétalos sueltos -->
+          <path d="M40 112 C28 122 16 112 24 100 C32 94 42 102 40 112 Z" fill="#ffb8d2"/>
+          <path d="M114 44 C124 32 114 18 102 28 C96 36 104 48 114 44 Z" fill="#ff9cc0"/>
+          <!-- Corazón lateral -->
+          <path d="M64 122 C64 122 51 112 51 103 C51 98 55 94 59.5 94 C62.2 94 63.4 95.6 64 97.5 C64.6 95.6 65.8 94 68.5 94 C73 94 77 98 77 103 C77 112 64 122 64 122 Z" fill="#ff669c"/>
+          <!-- Flor secundaria -->
+          <g transform="translate(106 64)">
+            <circle cx="0" cy="-11" r="8.5" fill="#ffc4d9"/>
+            <circle cx="10" cy="-3" r="8.5" fill="#ffb0cd"/>
+            <circle cx="6" cy="8" r="8.5" fill="#ff9cc0"/>
+            <circle cx="-6" cy="8" r="8.5" fill="#ff9cc0"/>
+            <circle cx="-10" cy="-3" r="8.5" fill="#ffb0cd"/>
+            <circle cx="0" cy="0" r="6.5" fill="#ffe6f0"/>
+            <circle cx="0" cy="0" r="3" fill="#e64980"/>
+          </g>
+          <!-- Rosa principal BR -->
+          <g transform="translate(92 96)">
+            <circle cx="0" cy="-16" r="13.5" fill="url(#roseOuterBR)"/>
+            <circle cx="15" cy="-5" r="13.5" fill="url(#roseOuterBR)"/>
+            <circle cx="9" cy="13" r="13.5" fill="url(#roseOuterBR)"/>
+            <circle cx="-9" cy="13" r="13.5" fill="url(#roseOuterBR)"/>
+            <circle cx="-15" cy="-5" r="13.5" fill="url(#roseOuterBR)"/>
+            <circle cx="0" cy="-7" r="9.5" fill="url(#roseInnerBR)"/>
+            <circle cx="7" cy="2" r="9.5" fill="url(#roseInnerBR)"/>
+            <circle cx="-7" cy="2" r="9.5" fill="url(#roseInnerBR)"/>
+            <circle cx="0" cy="1" r="6.5" fill="#ffd9e8"/>
+            <path d="M-3.5 1 C-3.5 -2.5 3.5 -2.5 3.5 1 C3.5 4 -1 4.5 -2 2" fill="none" stroke="#c92a63" stroke-width="1.7" stroke-linecap="round"/>
+          </g>
+          <!-- Destellos -->
+          <path d="M120 108 L122 114 L128 116 L122 118 L120 124 L118 118 L112 116 L118 114 Z" fill="#fff0f6"/>
+          <circle cx="84" cy="124" r="2.2" fill="#fff0f6"/>
+        </svg>
+
+        <!-- Acentos laterales sutiles (corazones y destellos en el borde) -->
+        <svg class="ornament ornament-side-left" viewBox="0 0 36 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18 32 C18 32 7 24 7 17 C7 13 10 10 13.5 10 C15.6 10 17.2 11.2 18 13 C18.8 11.2 20.4 10 22.5 10 C26 10 29 13 29 17 C29 24 18 32 18 32 Z" fill="#ff9cc0"/>
+          <path d="M14 48 C18 42 25 46 21 55 C16 58 11 54 14 48 Z" fill="#ffc4d9"/>
+          <path d="M18 62 L19.5 66 L23.5 67.5 L19.5 69 L18 73 L16.5 69 L12.5 67.5 L16.5 66 Z" fill="#fff0f6"/>
+        </svg>
+
+        <svg class="ornament ornament-side-right" viewBox="0 0 36 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18 12 L19.5 16 L23.5 17.5 L19.5 19 L18 23 L16.5 19 L12.5 17.5 L16.5 16 Z" fill="#fff0f6"/>
+          <path d="M15 30 C19 24 26 28 22 37 C17 40 12 36 15 30 Z" fill="#ffc4d9"/>
+          <path d="M18 68 C18 68 7 60 7 53 C7 49 10 46 13.5 46 C15.6 46 17.2 47.2 18 49 C18.8 47.2 20.4 46 22.5 46 C26 46 29 49 29 53 C29 60 18 68 18 68 Z" fill="#ff85b2"/>
+        </svg>
+
+        <!-- Contenedor de la fotografía y su descripción -->
+        <div class="photo-canvas">
+          <img id="main-photo" class="main-photo" src="foto.jpeg" alt="Fotografía especial">
+          <div id="photo-placeholder" class="photo-placeholder" hidden>
+            <svg class="placeholder-heart" viewBox="0 0 80 74" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M40 67 C40 67 6 45 6 22 C6 11 15 4 25 4 C32 4 37 8 40 13 C43 8 48 4 55 4 C65 4 74 11 74 22 C74 45 40 67 40 67 Z" fill="#ff8fb8" opacity="0.5"/>
+            </svg>
+            <p class="placeholder-text">Falta el archivo <strong>foto.jpg</strong> en la carpeta.</p>
+          </div>
+          <div class="photo-caption-band">
+            <p class="photo-caption">Te amo con toda mi alma</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Música de fondo en repetición -->
+  <audio id="bg-music" src="cancion.mp3" loop preload="auto"></audio>
+</body>
+</html>
